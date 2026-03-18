@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SENAC — Reserva de Salas</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN DIRECTION: "Editorial Técnico"
+   Tipografia display forte (Syne), grid preciso,
+   paleta profissional azul-aço + acentos âmbar.
+   Diferencial: Grade visual de ocupação semanal
+   por sala — ver conflitos em tempo real.
+═══════════════════════════════════════════════ */
+:root{
+  --bg:#f5f6fa;--bg2:#ffffff;--bgc:#ffffff;--bg3:#eef0f7;
+  --ink:#0d1117;--ink2:#3d4a5c;--ink3:#7a8a9e;--ink4:#b0bec8;
+  --acc:#1a56db;--acc2:#2563eb;--acc-l:#dbeafe;--acc-xl:#eff6ff;
+  --amber:#d97706;--amber-l:#fef3c7;--amber-xl:#fffbeb;
+  --green:#059669;--green-l:#d1fae5;
+  --red:#dc2626;--red-l:#fee2e2;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --border:#e4e8f0;--border2:#d0d7e3;
+  --sh:0 1px 3px rgba(13,17,23,.06),0 4px 12px rgba(13,17,23,.04);
+  --shm:0 4px 16px rgba(13,17,23,.1),0 1px 4px rgba(13,17,23,.06);
+  --shl:0 12px 40px rgba(13,17,23,.15),0 4px 12px rgba(13,17,23,.08);
+  --r:10px;--rs:7px;--rl:16px;
+  --display:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+
+  /* Turno colors */
+  --mat:#0284c7;--mat-l:#e0f2fe;
+  --ves:#7c3aed;--ves-l:#ede9fe;
+  --not:#0f172a;--not-l:#e2e8f0;
+}
+[data-theme=dark]{
+  --bg:#0d1117;--bg2:#161b25;--bgc:#1c2333;--bg3:#111827;
+  --ink:#e8edf5;--ink2:#94a3b8;--ink3:#4a5568;--ink4:#2d3748;
+  --border:#1e2a3a;--border2:#2a3a50;
+  --acc-l:#1e3a5f;--acc-xl:#0f1f35;
+  --amber-l:#451a03;--amber-xl:#2c1005;
+  --green-l:#064e3b;--red-l:#7f1d1d;--purple-l:#2e1065;
+  --mat-l:#0c3a5c;--ves-l:#2e1065;--not-l:#1e293b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+
+/* ═══════ SCREENS ═══════ */
+.sc{display:none}.sc.on{display:block}
+
+/* ═══════ LOGIN ═══════ */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 480px}
+.login-visual{background:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+.login-visual::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#0d1117 0%,#1a2744 60%,#0d1117 100%)}
+.lv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(26,86,219,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(26,86,219,.12) 1px,transparent 1px);background-size:40px 40px}
+.lv-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(26,86,219,.25) 0%,transparent 70%);top:-100px;right:-100px;animation:glowPulse 4s ease-in-out infinite}
+@keyframes glowPulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+.lv-content{position:relative;z-index:1}
+.lv-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(26,86,219,.25);border:1px solid rgba(26,86,219,.4);color:#93c5fd;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+.lv-title{font-family:var(--display);font-size:clamp(28px,4vw,44px);font-weight:800;color:#fff;line-height:1.15;margin-bottom:12px}
+.lv-title em{font-style:normal;color:#60a5fa}
+.lv-sub{color:rgba(255,255,255,.5);font-size:15px;line-height:1.7;max-width:380px}
+.lv-features{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+.lv-feat{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.65);font-size:13px}
+.lv-feat::before{content:'';width:6px;height:6px;background:#60a5fa;border-radius:50%;flex-shrink:0}
+.login-form-side{background:var(--bg2);display:flex;align-items:center;justify-content:center;padding:40px;position:relative}
+.login-box{width:100%;max-width:360px}
+.login-logo{width:52px;height:52px;background:linear-gradient(135deg,var(--acc),#1d4ed8);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:24px;box-shadow:0 8px 24px rgba(26,86,219,.3)}
+.login-box h2{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:4px}
+.login-box p{color:var(--ink3);font-size:13px;margin-bottom:28px}
+@media(max-width:700px){.login-wrap{grid-template-columns:1fr}.login-visual{display:none}.login-form-side{min-height:100vh}}
+
+/* ═══════ APP LAYOUT ═══════ */
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;transition:.3s}
+.sb-top{padding:18px 16px;border-bottom:1px solid var(--border)}
+.sb-logo-row{display:flex;align-items:center;gap:10px;margin-bottom:0}
+.sb-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--acc),#1d4ed8);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sb-brand{font-family:var(--display);font-size:14px;font-weight:700;line-height:1.2}
+.sb-sub{font-size:10.5px;color:var(--ink3);margin-top:1px}
+.sb-nav{flex:1;padding:10px 10px}
+.nav-sec{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4);padding:12px 8px 4px;font-weight:700}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--rs);color:var(--ink2);cursor:pointer;transition:.15s;font-size:13px;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:var(--body);font-weight:500}
+.nav-btn:hover{background:var(--bg3);color:var(--ink)}
+.nav-btn.on{background:var(--acc-xl);color:var(--acc);font-weight:600}
+.nav-btn.on .ni{background:var(--acc-l);border-radius:6px}
+.ni{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border-radius:6px;transition:.15s}
+.sb-footer{padding:12px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rs);background:var(--bg3)}
+.sb-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#0d9488);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:700;flex-shrink:0}
+.sb-uname{font-size:12.5px;font-weight:600;line-height:1.2}
+.sb-urole{font-size:10.5px;color:var(--ink3)}
+.main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--sh)}
+.tb-title{font-family:var(--display);font-size:17px;font-weight:700}
+.tb-right{display:flex;align-items:center;gap:8px}
+.content{padding:22px 26px;flex:1}
+@media(max-width:860px){.sidebar{width:52px}.sb-brand,.sb-sub,.nav-btn span:not(.ni),.nav-sec,.sb-uname,.sb-urole{display:none}.main{margin-left:52px}.nav-btn{justify-content:center;padding:10px}.sb-logo-row{justify-content:center}.sb-user{justify-content:center;padding:7px}}
+
+/* ═══════ COMPONENTS ═══════ */
+.card{background:var(--bgc);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh)}
+.card-hd{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-family:var(--display);font-size:14px;font-weight:700}
+.card-body{padding:16px 18px}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--bgc);border-radius:var(--r);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden;transition:.2s}
+.stat::after{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;border-radius:var(--r) 0 0 var(--r)}
+.stat.blue::after{background:linear-gradient(180deg,var(--acc),#1d4ed8)}
+.stat.amber::after{background:linear-gradient(180deg,var(--amber),#f59e0b)}
+.stat.green::after{background:linear-gradient(180deg,var(--green),#10b981)}
+.stat.red::after{background:linear-gradient(180deg,var(--red),#ef4444)}
+.stat.purple::after{background:linear-gradient(180deg,var(--purple),#a855f7)}
+.stat:hover{transform:translateY(-1px);box-shadow:var(--shm)}
+.stat-val{font-family:var(--display);font-size:30px;font-weight:800;line-height:1;margin-bottom:4px}
+.stat-lbl{font-size:11.5px;color:var(--ink3);font-weight:500}
+.stat-ic{position:absolute;top:14px;right:14px;font-size:20px;opacity:.3}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-ativa{background:var(--green-l);color:var(--green)}
+.b-enc{background:var(--red-l);color:var(--red)}
+.b-mat{background:var(--mat-l);color:var(--mat)}
+.b-ves{background:var(--ves-l);color:var(--ves)}
+.b-not{background:var(--not-l);color:var(--not)}
+.b-lab{background:var(--amber-l);color:var(--amber)}
+.b-com{background:var(--acc-l);color:var(--acc)}
+.b-livre{background:var(--green-l);color:var(--green)}
+.b-ocup{background:var(--red-l);color:var(--red)}
+
+/* TABLES */
+.tw{overflow-x:auto;border-radius:var(--rs)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--bg3);border-bottom:2px solid var(--border)}
+thead th{text-align:left;padding:9px 13px;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:700}
+tbody tr{border-bottom:1px solid var(--border);transition:.1s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:10px 13px;vertical-align:middle}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.07em}
+.fc{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:9px 12px;font-size:13.5px;color:var(--ink);font-family:var(--body);transition:.2s;outline:none;width:100%}
+.fc:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(26,86,219,.1);background:var(--bg2)}
+textarea.fc{resize:vertical;min-height:80px}
+
+/* CHECKBOX GROUP */
+.check-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.check-item{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--border);cursor:pointer;font-size:12px;font-weight:600;transition:.15s;background:var(--bg);user-select:none}
+.check-item:hover{border-color:var(--acc);color:var(--acc);background:var(--acc-xl)}
+.check-item.checked{border-color:var(--acc);background:var(--acc-l);color:var(--acc)}
+.check-item.checked.mat{border-color:var(--mat);background:var(--mat-l);color:var(--mat)}
+.check-item.checked.ves{border-color:var(--ves);background:var(--ves-l);color:var(--ves)}
+.check-item.checked.not{border-color:var(--not);background:var(--not-l);color:var(--not)}
+.check-item input{display:none}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;font-family:var(--body);cursor:pointer;border:none;transition:.2s;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--acc2),#1d4ed8);color:#fff;box-shadow:0 4px 12px rgba(26,86,219,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(26,86,219,.38)}
+.btn-ghost{background:var(--bg);color:var(--ink2);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--ink);border-color:var(--border2)}
+.btn-danger{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)}
+.btn-danger:hover{background:#fecaca}
+.btn-amber{background:var(--amber-l);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px}
+.w100{width:100%}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(13,17,23,.6);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.25s;padding:16px}
+.ov.on{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border-radius:var(--rl);box-shadow:var(--shl);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;transform:translateY(12px) scale(.97);transition:.25s;border:1px solid var(--border)}
+.ov.on .modal{transform:none}
+.modal-hd{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.modal-title{font-family:var(--display);font-size:17px;font-weight:700}
+.modal-x{background:var(--bg3);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;color:var(--ink2);display:flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0;margin-top:2px}
+.modal-x:hover{background:var(--border);color:var(--ink)}
+.modal-body{padding:16px 20px 22px}
+
+/* ALERTS */
+.alert{padding:10px 13px;border-radius:var(--rs);font-size:13px;font-weight:500;margin-bottom:12px;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.ae{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)}
+.as{background:var(--green-l);color:var(--green);border:1px solid rgba(5,150,105,.2)}
+.ai{background:var(--acc-l);color:var(--acc);border:1px solid rgba(26,86,219,.2)}
+.aw{background:var(--amber-l);color:var(--amber);border:1px solid rgba(217,119,6,.2)}
+
+/* ═══════ GRADE DE OCUPAÇÃO (THE SHOWPIECE) ═══════ */
+.grade-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border);background:var(--bgc)}
+.grade-table{border-collapse:collapse;min-width:100%;font-size:12.5px}
+.grade-table th{padding:10px 14px;background:var(--bg3);border:1px solid var(--border);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:700;white-space:nowrap;text-align:center}
+.grade-table th.sala-hd{text-align:left;min-width:140px;position:sticky;left:0;z-index:2;background:var(--bg3)}
+.grade-table td{border:1px solid var(--border);padding:0;vertical-align:top;min-width:80px;height:54px}
+.grade-table td.sala-col{padding:10px 13px;background:var(--bgc);position:sticky;left:0;z-index:1;border-right:2px solid var(--border2)}
+.sala-col-name{font-weight:700;font-size:13px;line-height:1.2}
+.sala-col-meta{font-size:10.5px;color:var(--ink3);margin-top:2px}
+.grade-cell{width:100%;height:100%;padding:6px 8px;display:flex;flex-direction:column;gap:2px;transition:.15s;cursor:default}
+.grade-cell.livre{background:transparent}
+.grade-cell.livre:hover{background:var(--green-l);cursor:pointer}
+.grade-cell.ocupado{cursor:pointer}
+.grade-cell.ocupado:hover{filter:brightness(.93)}
+.grade-cell.mat-cell.ocupado{background:linear-gradient(135deg,#dbeafe,#bfdbfe)}
+.grade-cell.ves-cell.ocupado{background:linear-gradient(135deg,#ede9fe,#ddd6fe)}
+.grade-cell.not-cell.ocupado{background:linear-gradient(135deg,#e2e8f0,#cbd5e1)}
+.grade-cell.enc{background:repeating-linear-gradient(-45deg,var(--bg3) 0,var(--bg3) 4px,var(--border) 4px,var(--border) 5px)!important;cursor:default;opacity:.6}
+.gc-turma{font-size:10.5px;font-weight:700;color:var(--ink);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-curso{font-size:9.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-livre{font-size:10px;color:var(--green);font-weight:600;opacity:0;transition:.15s}
+.grade-cell.livre:hover .gc-livre{opacity:1}
+.turno-header{display:flex;flex-direction:column;align-items:center;gap:2px}
+.turno-dot{width:8px;height:8px;border-radius:50%}
+.turno-dot.mat{background:var(--mat)}
+.turno-dot.ves{background:var(--ves)}
+.turno-dot.not{background:var(--not)}
+
+/* WEEK NAV */
+.week-nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.week-label{font-family:var(--display);font-size:15px;font-weight:700;flex:1}
+.week-days-show{display:flex;gap:4px}
+.wd-chip{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--border);color:var(--ink3);cursor:pointer;transition:.15s;background:var(--bg);user-select:none}
+.wd-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* DISPONIBILIDADE CHECK */
+.disp-result{border-radius:var(--r);padding:18px 20px;margin-top:16px;border:2px solid var(--border);transition:.3s}
+.disp-result.livre{border-color:var(--green);background:var(--green-l)}
+.disp-result.ocupado{border-color:var(--red);background:var(--red-l)}
+.disp-result h3{font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:4px}
+.disp-result p{font-size:13px;line-height:1.6}
+
+/* PERIOD BAR */
+.period-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:8px}
+.period-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s ease}
+
+/* MISC */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.sec-title{font-family:var(--display);font-size:19px;font-weight:800}
+.empty{text-align:center;padding:44px 20px;color:var(--ink3)}
+.empty .ei{font-size:40px;margin-bottom:10px;opacity:.5}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--bg3);color:var(--ink2);border:1px solid var(--border)}
+.mt2{margin-top:8px}.mt3{margin-top:12px}.mt4{margin-top:16px}
+.mb2{margin-bottom:8px}.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}
+.bold{font-weight:700}.sm{font-size:12px}.txm{color:var(--ink3)}
+.flex{display:flex}.items-center{align-items:center}.gap2{gap:8px}.gap3{gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.content{padding:14px 16px}}
+
+/* THEME TOG */
+.tog-wrap{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink3)}
+.tog{width:38px;height:20px;background:var(--border);border-radius:99px;border:none;cursor:pointer;position:relative;transition:.2s;outline:none}
+.tog.on{background:var(--acc)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on::after{transform:translateX(18px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;padding:11px 16px;border-radius:var(--r);font-size:13px;font-weight:600;box-shadow:var(--shl);animation:tin .25s;pointer-events:none;max-width:300px;display:flex;align-items:center;gap:8px}
+.toast.ok{background:var(--green-l);color:var(--green);border:1px solid rgba(5,150,105,.2)}
+.toast.err{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)}
+.toast.info{background:var(--acc-l);color:var(--acc);border:1px solid rgba(26,86,219,.2)}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ENTRADA FADE-IN */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeUp .35s ease both}
+.fade-in-1{animation-delay:.05s}.fade-in-2{animation-delay:.1s}.fade-in-3{animation-delay:.15s}.fade-in-4{animation-delay:.2s}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     LOGIN
+══════════════════════════════════ -->
+<div id="sc-login" class="sc on">
+<div class="login-wrap">
+  <div class="login-visual">
+    <div class="lv-grid"></div>
+    <div class="lv-glow"></div>
+    <div class="lv-content">
+      <div class="lv-badge">📐 SENAC · Sistema de Coordenação</div>
+      <h1 class="lv-title">Reserva de<br><em>Salas</em> e<br>Espaços</h1>
+      <p class="lv-sub">Gerencie a ocupação de laboratórios e salas com controle total de turnos, turmas e disponibilidade.</p>
+      <div class="lv-features">
+        <div class="lv-feat">Grade visual de ocupação semanal</div>
+        <div class="lv-feat">Detecção automática de conflitos</div>
+        <div class="lv-feat">Reservas recorrentes por turma</div>
+        <div class="lv-feat">Consulta de disponibilidade em tempo real</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-form-side">
+    <div class="login-box">
+      <div class="login-logo">📐</div>
+      <h2>Acesso à Coordenação</h2>
+      <p>Entre com suas credenciais para gerenciar as reservas</p>
+      <div id="lg-err" class="alert ae" style="display:none"></div>
+      <div class="ai mb4" style="padding:8px 12px;border-radius:6px;font-size:12px;color:var(--acc);background:var(--acc-xl);border:1px solid rgba(26,86,219,.15)">
+        🔐 E-mail: <b><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="15767a7a6771707b7476747a5566707b74763b767a78">[email&#160;protected]</a></b> · Senha: <b>1234</b>
+      </div>
+      <div class="fg mb4"><label>E-mail</label><input type="email" id="lg-email" class="fc" placeholder="coordenacao@senac.com" autocomplete="email"/></div>
+      <div class="fg" style="margin-bottom:22px"><label>Senha</label><input type="password" id="lg-pass" class="fc" placeholder="Digite sua senha"/></div>
+      <button class="btn btn-primary w100" style="padding:12px;font-size:14px" onclick="doLogin()">Entrar no Sistema →</button>
+      <div class="tog-wrap mt4" style="justify-content:center"><span>☀️</span><button class="tog" id="tog0" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     APP
+══════════════════════════════════ -->
+<div id="sc-app" class="sc">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo-row">
+        <div class="sb-logo">📐</div>
+        <div><div class="sb-brand">SENAC Reservas</div><div class="sb-sub">Coordenação</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Visão Geral</div>
+      <button class="nav-btn on" id="nb-dash" onclick="goTo('dash')"><span class="ni">🏠</span><span>Dashboard</span></button>
+      <button class="nav-btn" id="nb-grade" onclick="goTo('grade')"><span class="ni">📊</span><span>Grade de Ocupação</span></button>
+      <div class="nav-sec">Cadastros</div>
+      <button class="nav-btn" id="nb-salas" onclick="goTo('salas')"><span class="ni">🏫</span><span>Salas</span></button>
+      <button class="nav-btn" id="nb-turmas" onclick="goTo('turmas')"><span class="ni">🎓</span><span>Turmas</span></button>
+      <div class="nav-sec">Reservas</div>
+      <button class="nav-btn" id="nb-reservas" onclick="goTo('reservas')"><span class="ni">📋</span><span>Reservas</span></button>
+      <button class="nav-btn" id="nb-disp" onclick="goTo('disp')"><span class="ni">🔍</span><span>Disponibilidade</span></button>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-av">C</div>
+        <div><div class="sb-uname">Coordenação</div><div class="sb-urole">Administrador</div></div>
+      </div>
+      <button class="btn btn-ghost w100 mt2" style="font-size:12px;padding:7px" onclick="doLogout()">🚪 Sair</button>
+      <div class="tog-wrap mt2" style="justify-content:center"><span>☀️</span><button class="tog" id="tog1" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title" id="tb-title">Dashboard</div>
+      <div class="tb-right" id="tb-right"></div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="ov" onclick="maybeClose(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+'use strict';
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+const DB = {
+  get theme(){ return localStorage.getItem('sr_theme')||'light' },
+  set theme(v){ localStorage.setItem('sr_theme',v) },
+  get logged(){ return localStorage.getItem('sr_logged')==='1' },
+  set logged(v){ localStorage.setItem('sr_logged',v?'1':'0') },
+  _g(k){ try{ return JSON.parse(localStorage.getItem(k))||[] }catch{ return [] } },
+  _s(k,v){ localStorage.setItem(k,JSON.stringify(v)) },
+  get salas(){ return this._g('sr_salas') }, set salas(v){ this._s('sr_salas',v) },
+  get turmas(){ return this._g('sr_turmas') }, set turmas(v){ this._s('sr_turmas',v) },
+  get reservas(){ return this._g('sr_reservas') }, set reservas(v){ this._s('sr_reservas',v) },
+};
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2) }
+function today(){ return new Date().toISOString().split('T')[0] }
+function fdate(d){ if(!d) return '—'; const[y,m,dd]=d.split('-'); return `${dd}/${m}/${y}` }
+function el(id){ return document.getElementById(id) }
+function val(id){ return (el(id)||{}).value||'' }
+function toast(msg, type='ok'){
+  const t=document.createElement('div'); t.className='toast '+type; t.innerHTML=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3500);
+}
+function openModal(title, body){
+  el('modal-title').textContent=title; el('modal-body').innerHTML=body;
+  el('ov').className='ov on';
+}
+function closeModal(){ el('ov').className='ov'; }
+function maybeClose(e){ if(e.target===el('ov')) closeModal(); }
+function show(id){ document.querySelectorAll('.sc').forEach(s=>s.className='sc'); el(id).className='sc on'; }
+function setNav(pg){ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on')); el('nb-'+pg)?.classList.add('on'); }
+
+// Dias da semana
+const DIAS = ['seg','ter','qua','qui','sex','sab'];
+const DIAS_LABEL = {seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta',sab:'Sábado'};
+const DIAS_SHORT = {seg:'Seg',ter:'Ter',qua:'Qua',qui:'Qui',sex:'Sex',sab:'Sáb'};
+// Map JS getDay() → key (0=Dom,1=Seg...)
+const DAY_MAP = {1:'seg',2:'ter',3:'qua',4:'qui',5:'sex',6:'sab'};
+
+const TURNOS = ['matutino','vespertino','noturno'];
+const TURNO_LABEL = {matutino:'Matutino',vespertino:'Vespertino',noturno:'Noturno'};
+const TURNO_HORARIO = {matutino:'07:30–12:00',vespertino:'13:00–17:30',noturno:'18:30–22:00'};
+const TURNO_CLS = {matutino:'mat',vespertino:'ves',noturno:'not'};
+
+// Status de reserva: ativa ou encerrada
+function statusReserva(r){
+  const t=DB.turmas.find(x=>x.id===r.turmaId);
+  if(!t) return 'encerrada';
+  if(today() > t.dataFim) return 'encerrada';
+  if(today() > r.dataFim) return 'encerrada';
+  return 'ativa';
+}
+
+// Conflict check: returns turma name if conflict, null if free
+function checkConflito(salaId, turno, dias, dataIni, dataFim, excludeId=null){
+  const reservas=DB.reservas.filter(r=>r.id!==excludeId&&r.salaId===salaId&&r.turno===turno&&statusReserva(r)==='ativa');
+  for(const r of reservas){
+    // Check period overlap
+    if(dataIni > r.dataFim || dataFim < r.dataIni) continue;
+    // Check dia overlap
+    const diaOk = dias.some(d=>r.dias.includes(d));
+    if(diaOk){
+      const t=DB.turmas.find(x=>x.id===r.turmaId);
+      return t?.nome||'Outra turma';
+    }
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════════
+// THEME
+// ══════════════════════════════════════════════
+function applyTheme(){ document.documentElement.setAttribute('data-theme',DB.theme); document.querySelectorAll('.tog').forEach(t=>t.className='tog'+(DB.theme==='dark'?' on':'')); }
+function toggleTheme(){ DB.theme=DB.theme==='dark'?'light':'dark'; applyTheme(); }
+
+// ══════════════════════════════════════════════
+// SEED DATA
+// ══════════════════════════════════════════════
+function seedData(){
+  if(DB.salas.length>0) return;
+  DB.salas=[
+    {id:uid(),nome:'Lab 01',capacidade:32,tipo:'laboratorio',turnos:['matutino','vespertino','noturno']},
+    {id:uid(),nome:'Lab 02',capacidade:32,tipo:'laboratorio',turnos:['matutino','vespertino','noturno']},
+    {id:uid(),nome:'Lab 03',capacidade:28,tipo:'laboratorio',turnos:['vespertino','noturno']},
+    {id:uid(),nome:'Lab 04',capacidade:28,tipo:'laboratorio',turnos:['matutino','noturno']},
+    {id:uid(),nome:'Sala 101',capacidade:40,tipo:'comum',turnos:['matutino','vespertino','noturno']},
+    {id:uid(),nome:'Sala 102',capacidade:40,tipo:'comum',turnos:['matutino','vespertino','noturno']},
+    {id:uid(),nome:'Sala 103',capacidade:35,tipo:'comum',turnos:['matutino','vespertino']},
+    {id:uid(),nome:'Sala 104',capacidade:35,tipo:'comum',turnos:['vespertino','noturno']},
+  ];
+  const s=DB.salas;
+  DB.turmas=[
+    {id:uid(),nome:'2025.01.101',curso:'Técnico em Informática',turno:'matutino',dataIni:'2026-01-27',dataFim:'2026-07-31'},
+    {id:uid(),nome:'2025.01.202',curso:'Técnico em Administração',turno:'noturno',dataIni:'2026-02-03',dataFim:'2026-08-15'},
+    {id:uid(),nome:'2025.02.305',curso:'Técnico em Contabilidade',turno:'vespertino',dataIni:'2026-02-17',dataFim:'2026-06-30'},
+    {id:uid(),nome:'2025.03.408',curso:'Técnico em Logística',turno:'noturno',dataIni:'2026-03-10',dataFim:'2026-09-20'},
+    {id:uid(),nome:'2025.03.501',curso:'Técnico em Enfermagem',turno:'matutino',dataIni:'2026-03-03',dataFim:'2026-09-30'},
+    {id:uid(),nome:'2025.04.610',curso:'Técnico em Marketing',turno:'vespertino',dataIni:'2026-04-07',dataFim:'2026-10-31'},
+    {id:uid(),nome:'2025.04.712',curso:'Técnico em RH',turno:'noturno',dataIni:'2026-04-01',dataFim:'2026-10-15'},
+    {id:uid(),nome:'2025.05.820',curso:'Técnico em Finanças',turno:'matutino',dataIni:'2026-05-05',dataFim:'2026-11-28'},
+  ];
+  const tm=DB.turmas;
+  DB.reservas=[
+    // Lab 01 — Matutino seg-sex
+    {id:uid(),salaId:s[0].id,turmaId:tm[0].id,turno:'matutino',dias:['seg','ter','qua','qui','sex'],dataIni:'2026-01-27',dataFim:'2026-07-31'},
+    // Lab 01 — Vespertino ter-qui
+    {id:uid(),salaId:s[0].id,turmaId:tm[5].id,turno:'vespertino',dias:['ter','qui'],dataIni:'2026-04-07',dataFim:'2026-10-31'},
+    // Lab 02 — Noturno seg-qua-sex
+    {id:uid(),salaId:s[1].id,turmaId:tm[1].id,turno:'noturno',dias:['seg','qua','sex'],dataIni:'2026-02-03',dataFim:'2026-08-15'},
+    // Lab 02 — Matutino seg-qua
+    {id:uid(),salaId:s[1].id,turmaId:tm[7].id,turno:'matutino',dias:['seg','qua'],dataIni:'2026-05-05',dataFim:'2026-11-28'},
+    // Lab 03 — Vespertino seg-qua-sex
+    {id:uid(),salaId:s[2].id,turmaId:tm[2].id,turno:'vespertino',dias:['seg','qua','sex'],dataIni:'2026-02-17',dataFim:'2026-06-30'},
+    // Lab 03 — Noturno ter-qui
+    {id:uid(),salaId:s[2].id,turmaId:tm[3].id,turno:'noturno',dias:['ter','qui'],dataIni:'2026-03-10',dataFim:'2026-09-20'},
+    // Lab 04 — Matutino ter-qui-sab
+    {id:uid(),salaId:s[3].id,turmaId:tm[4].id,turno:'matutino',dias:['ter','qui','sab'],dataIni:'2026-03-03',dataFim:'2026-09-30'},
+    // Lab 04 — Noturno seg-qua
+    {id:uid(),salaId:s[3].id,turmaId:tm[6].id,turno:'noturno',dias:['seg','qua'],dataIni:'2026-04-01',dataFim:'2026-10-15'},
+    // Sala 101 — Noturno seg-ter-qua-qui-sex
+    {id:uid(),salaId:s[4].id,turmaId:tm[1].id,turno:'noturno',dias:['ter','qui','sex'],dataIni:'2026-02-03',dataFim:'2026-08-15'},
+    // Sala 101 — Matutino seg-qua-sex
+    {id:uid(),salaId:s[4].id,turmaId:tm[0].id,turno:'matutino',dias:['seg','qua'],dataIni:'2026-01-27',dataFim:'2026-07-31'},
+    // Sala 102 — Vespertino seg-ter-qua-qui-sex
+    {id:uid(),salaId:s[5].id,turmaId:tm[5].id,turno:'vespertino',dias:['seg','ter','qua','qui','sex'],dataIni:'2026-04-07',dataFim:'2026-10-31'},
+    // Sala 102 — Noturno seg-qua-sex
+    {id:uid(),salaId:s[5].id,turmaId:tm[6].id,turno:'noturno',dias:['ter','qui','sab'],dataIni:'2026-04-01',dataFim:'2026-10-15'},
+    // Sala 103 — Matutino ter-qui-sab
+    {id:uid(),salaId:s[6].id,turmaId:tm[4].id,turno:'matutino',dias:['seg','ter','qui'],dataIni:'2026-03-03',dataFim:'2026-09-30'},
+    // Sala 103 — Vespertino seg-qua-sex
+    {id:uid(),salaId:s[6].id,turmaId:tm[2].id,turno:'vespertino',dias:['ter','qua','sex'],dataIni:'2026-02-17',dataFim:'2026-06-30'},
+    // Sala 104 — Vespertino seg-ter
+    {id:uid(),salaId:s[7].id,turmaId:tm[5].id,turno:'vespertino',dias:['seg','qua'],dataIni:'2026-04-07',dataFim:'2026-10-31'},
+    // Sala 104 — Noturno qua-qui-sex
+    {id:uid(),salaId:s[7].id,turmaId:tm[3].id,turno:'noturno',dias:['seg','ter','sex'],dataIni:'2026-03-10',dataFim:'2026-09-20'},
+  ];
+}
+
+// ══════════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════════
+function doLogin(){
+  const email=val('lg-email').trim(), pass=val('lg-pass').trim();
+  const err=el('lg-err'); err.style.display='none';
+  if(!email||!pass){ err.style.display='flex'; err.textContent='⚠️ Preencha e-mail e senha.'; return; }
+  if(email==='coordenacao@senac.com'&&pass==='1234'){
+    DB.logged=true; seedData(); show('sc-app'); goTo('dash');
+    toast('Bem-vinda, Coordenação! 👋','info');
+  } else {
+    err.style.display='flex'; err.textContent='❌ E-mail ou senha incorretos.';
+  }
+}
+function doLogout(){ DB.logged=false; show('sc-login'); }
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&el('sc-login').classList.contains('on')) doLogin(); });
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goTo(pg){
+  setNav(pg);
+  const titles={dash:'Dashboard',grade:'Grade de Ocupação',salas:'Salas',turmas:'Turmas',reservas:'Reservas',disp:'Consultar Disponibilidade'};
+  el('tb-title').textContent=titles[pg]||'';
+  el('tb-right').innerHTML='';
+  const fn={dash:renderDash,grade:renderGrade,salas:renderSalas,turmas:renderTurmas,reservas:renderReservas,disp:renderDisp};
+  if(fn[pg]) fn[pg]();
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDash(){
+  const salas=DB.salas, turmas=DB.turmas, reservas=DB.reservas;
+  const ativas=reservas.filter(r=>statusReserva(r)==='ativa');
+  const enc=reservas.filter(r=>statusReserva(r)==='encerrada');
+  const labs=salas.filter(s=>s.tipo==='laboratorio').length;
+  const comuns=salas.filter(s=>s.tipo==='comum').length;
+
+  // Ocupação por turno hoje
+  const hoje=new Date();
+  const diaHoje=DAY_MAP[hoje.getDay()];
+  const turnosOcupados=TURNOS.map(t=>({
+    turno:t,
+    ocupadas:ativas.filter(r=>r.turno===t&&diaHoje&&r.dias.includes(diaHoje)).length,
+    total:salas.filter(s=>s.turnos.includes(t)).length,
+  }));
+
+  el('main-content').innerHTML=`
+  <div class="stats-grid fade-in">
+    <div class="stat blue fade-in-1"><div class="stat-ic">🏫</div><div class="stat-val">${salas.length}</div><div class="stat-lbl">Salas Cadastradas</div></div>
+    <div class="stat amber fade-in-2"><div class="stat-ic">🎓</div><div class="stat-val">${turmas.length}</div><div class="stat-lbl">Turmas Cadastradas</div></div>
+    <div class="stat green fade-in-3"><div class="stat-ic">📋</div><div class="stat-val">${ativas.length}</div><div class="stat-lbl">Reservas Ativas</div></div>
+    <div class="stat red fade-in-4"><div class="stat-ic">⛔</div><div class="stat-val">${enc.length}</div><div class="stat-lbl">Reservas Encerradas</div></div>
+    <div class="stat purple fade-in-1"><div class="stat-ic">🔬</div><div class="stat-val">${labs}</div><div class="stat-lbl">Laboratórios</div></div>
+    <div class="stat blue fade-in-2"><div class="stat-ic">🪑</div><div class="stat-val">${comuns}</div><div class="stat-lbl">Salas Comuns</div></div>
+  </div>
+
+  <div class="grid2 mt4" style="align-items:start">
+    <div class="card fade-in">
+      <div class="card-hd"><span class="card-title">Ocupação Hoje — ${hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+      <div class="card-body">
+        ${diaHoje?turnosOcupados.map(t=>{
+          const pct=t.total>0?Math.round(t.ocupadas/t.total*100):0;
+          return`<div class="mb3">
+            <div class="flex items-center justify-between mb2">
+              <div class="flex items-center gap2"><div class="badge b-${TURNO_CLS[t.turno]}">${TURNO_LABEL[t.turno]}</div><span class="sm txm">${TURNO_HORARIO[t.turno]}</span></div>
+              <span class="sm bold">${t.ocupadas}/${t.total} salas</span>
+            </div>
+            <div class="period-bar"><div class="period-fill" style="width:${pct}%;background:${t.turno==='matutino'?'var(--mat)':t.turno==='vespertino'?'var(--ves)':'var(--not)'}"></div></div>
+          </div>`;
+        }).join(''):'<p class="txm sm">Hoje é domingo — sem aulas.</p>'}
+      </div>
+    </div>
+
+    <div class="card fade-in">
+      <div class="card-hd"><span class="card-title">Reservas Recentes</span><button class="btn btn-ghost btn-sm" onclick="goTo('reservas')">Ver todas</button></div>
+      <div class="card-body">
+        ${ativas.length===0?`<div class="empty"><div class="ei">📋</div><p>Nenhuma reserva ativa</p></div>`:`
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${ativas.slice(0,5).map(r=>{
+            const s=DB.salas.find(x=>x.id===r.salaId);
+            const t=DB.turmas.find(x=>x.id===r.turmaId);
+            return`<div class="flex items-center justify-between" style="padding:8px 10px;background:var(--bg3);border-radius:var(--rs);gap:8px">
+              <div style="min-width:0">
+                <div class="bold sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s?.nome||'—'} · ${t?.nome||'—'}</div>
+                <div class="sm txm">${t?.curso||''} · ${r.dias.map(d=>DIAS_SHORT[d]).join(', ')}</div>
+              </div>
+              <div class="badge b-${TURNO_CLS[r.turno]}" style="flex-shrink:0">${TURNO_LABEL[r.turno]}</div>
+            </div>`;
+          }).join('')}
+        </div>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt4 fade-in">
+    <div class="card-hd"><span class="card-title">Acesso Rápido</span></div>
+    <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="goTo('grade')">📊 Ver Grade de Ocupação</button>
+      <button class="btn btn-ghost" onclick="openModalSala()">🏫 Cadastrar Sala</button>
+      <button class="btn btn-ghost" onclick="openModalTurma()">🎓 Cadastrar Turma</button>
+      <button class="btn btn-amber" onclick="openModalReserva()">📋 Nova Reserva</button>
+      <button class="btn btn-ghost" onclick="goTo('disp')">🔍 Consultar Disponibilidade</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════
+// GRADE DE OCUPAÇÃO (SHOWPIECE)
+// ══════════════════════════════════════════════
+let gradeTurno='matutino';
+
+function renderGrade(){
+  el('tb-right').innerHTML=`
+    <div class="flex gap2 items-center">
+      ${TURNOS.map(t=>`<button class="wd-chip ${gradeTurno===t?'on':''}" onclick="setGradeTurno('${t}')">${TURNO_LABEL[t]}</button>`).join('')}
+    </div>`;
+
+  const salas=DB.salas.filter(s=>s.turnos.includes(gradeTurno));
+
+  el('main-content').innerHTML=`
+  <div class="mb3">
+    <p class="sm txm">Clique em uma célula <b>ocupada</b> para ver detalhes da reserva. Clique em <b>livre</b> para criar uma reserva.</p>
+  </div>
+  <div class="grade-wrap fade-in">
+    <table class="grade-table">
+      <thead>
+        <tr>
+          <th class="sala-hd">Sala</th>
+          ${DIAS.map(d=>`<th>
+            <div class="turno-header">
+              <div class="turno-dot ${TURNO_CLS[gradeTurno]}"></div>
+              ${DIAS_LABEL[d]}
+            </div>
+          </th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${salas.length===0?`<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--ink3)">Nenhuma sala disponível neste turno</td></tr>`:
+        salas.map(sala=>{
+          return`<tr>
+            <td class="sala-col">
+              <div class="sala-col-name">${sala.nome}</div>
+              <div class="sala-col-meta">${sala.capacidade} alunos · <span class="badge ${sala.tipo==='laboratorio'?'b-lab':'b-com'}" style="font-size:9.5px">${sala.tipo==='laboratorio'?'Lab':'Comum'}</span></div>
+            </td>
+            ${DIAS.map(dia=>{
+              // Find active reservation for this sala + turno + dia
+              const r=DB.reservas.find(rv=>rv.salaId===sala.id&&rv.turno===gradeTurno&&rv.dias.includes(dia)&&statusReserva(rv)==='ativa');
+              const enc=DB.reservas.find(rv=>rv.salaId===sala.id&&rv.turno===gradeTurno&&rv.dias.includes(dia)&&statusReserva(rv)==='encerrada');
+              if(r){
+                const t=DB.turmas.find(x=>x.id===r.turmaId);
+                return`<td onclick="gradeClick('${r.id}','ocupado')">
+                  <div class="grade-cell ${TURNO_CLS[gradeTurno]}-cell ocupado">
+                    <div class="gc-turma">${t?.nome||'—'}</div>
+                    <div class="gc-curso">${t?.curso||''}</div>
+                  </div>
+                </td>`;
+              } else if(enc){
+                return`<td><div class="grade-cell enc" title="Reserva encerrada"></div></td>`;
+              } else {
+                return`<td onclick="gradeClick('${sala.id}','livre','${dia}')">
+                  <div class="grade-cell livre">
+                    <div class="gc-livre">+ Reservar</div>
+                  </div>
+                </td>`;
+              }
+            }).join('')}
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div class="flex gap3 mt3" style="flex-wrap:wrap">
+    <div class="flex items-center gap2 sm txm"><div style="width:12px;height:12px;background:var(--mat-l);border:1px solid var(--mat);border-radius:3px"></div>Ocupado</div>
+    <div class="flex items-center gap2 sm txm"><div style="width:12px;height:12px;background:var(--green-l);border:1px solid var(--green);border-radius:3px"></div>Livre (clique p/ reservar)</div>
+    <div class="flex items-center gap2 sm txm"><div style="width:12px;height:12px;background:repeating-linear-gradient(-45deg,var(--bg3) 0,var(--bg3) 3px,var(--border) 3px,var(--border) 4px);border-radius:3px"></div>Encerrada</div>
+  </div>`;
+}
+
+function setGradeTurno(t){ gradeTurno=t; renderGrade(); }
+
+function gradeClick(id, tipo, dia){
+  if(tipo==='ocupado'){
+    const r=DB.reservas.find(x=>x.id===id);
+    if(!r) return;
+    const s=DB.salas.find(x=>x.id===r.salaId);
+    const t=DB.turmas.find(x=>x.id===r.turmaId);
+    openModal('Reserva — '+s?.nome,`
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        ${statusBadge(statusReserva(r))}
+        <span class="badge b-${TURNO_CLS[r.turno]}">${TURNO_LABEL[r.turno]}</span>
+      </div>
+      <div class="form-grid mb4">
+        <div class="fg"><label>Sala</label><input class="fc" readonly value="${s?.nome||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Capacidade</label><input class="fc" readonly value="${s?.capacidade||'—'} alunos" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Turma</label><input class="fc" readonly value="${t?.nome||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Curso</label><input class="fc" readonly value="${t?.curso||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Dias da Semana</label><input class="fc" readonly value="${r.dias.map(d=>DIAS_LABEL[d]).join(', ')}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Horário</label><input class="fc" readonly value="${TURNO_HORARIO[r.turno]}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Início da Reserva</label><input class="fc" readonly value="${fdate(r.dataIni)}" style="cursor:default;background:var(--bg3)"/></div>
+        <div class="fg"><label>Fim da Reserva</label><input class="fc" readonly value="${fdate(r.dataFim)}" style="cursor:default;background:var(--bg3)"/></div>
+      </div>
+      <div class="flex gap2" style="justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="closeModal()">Fechar</button>
+        <button class="btn btn-danger" onclick="deleteReserva('${r.id}')">🗑️ Excluir Reserva</button>
+      </div>
+    `);
+  } else {
+    // Pre-fill nova reserva com sala e dia
+    openModalReserva(id, dia, gradeTurno);
+  }
+}
+
+function statusBadge(s){ return s==='ativa'?'<span class="badge b-ativa">● Ativa</span>':'<span class="badge b-enc">● Encerrada</span>'; }
+
+// ══════════════════════════════════════════════
+// SALAS
+// ══════════════════════════════════════════════
+function renderSalas(){
+  el('tb-right').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openModalSala()">+ Nova Sala</button>`;
+  const salas=DB.salas;
+  el('main-content').innerHTML=`
+  <div class="card fade-in"><div class="card-body">
+  ${salas.length===0?`<div class="empty"><div class="ei">🏫</div><p>Nenhuma sala cadastrada</p></div>`:`
+  <div class="tw"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Capacidade</th><th>Turnos Disponíveis</th><th>Reservas Ativas</th><th>Ações</th></tr></thead><tbody>
+  ${salas.map(s=>{
+    const nRes=DB.reservas.filter(r=>r.salaId===s.id&&statusReserva(r)==='ativa').length;
+    return`<tr>
+      <td class="bold">${s.nome}</td>
+      <td>${s.tipo==='laboratorio'?'<span class="badge b-lab">🔬 Laboratório</span>':'<span class="badge b-com">🪑 Sala Comum</span>'}</td>
+      <td>${s.capacidade} alunos</td>
+      <td>${s.turnos.map(t=>`<span class="badge b-${TURNO_CLS[t]}">${TURNO_LABEL[t]}</span>`).join(' ')}</td>
+      <td><span class="chip">${nRes} reserva${nRes!==1?'s':''}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" onclick="openModalSala('${s.id}')">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteSala('${s.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+function openModalSala(id){
+  const s=id?DB.salas.find(x=>x.id===id):null;
+  openModal(id?'Editar Sala':'Nova Sala',`
+    <div id="sm-err" class="alert ae" style="display:none"></div>
+    <div class="form-grid mb4">
+      <div class="fg" style="grid-column:1/-1"><label>Nome / Número *</label><input type="text" id="sm-nome" class="fc" placeholder="Ex: Lab 03" value="${s?.nome||''}"/></div>
+      <div class="fg"><label>Capacidade *</label><input type="number" id="sm-cap" class="fc" min="1" placeholder="Ex: 30" value="${s?.capacidade||''}"/></div>
+      <div class="fg"><label>Tipo *</label>
+        <select id="sm-tipo" class="fc">
+          <option value="">Selecione...</option>
+          <option value="laboratorio"${s?.tipo==='laboratorio'?' selected':''}>🔬 Laboratório</option>
+          <option value="comum"${s?.tipo==='comum'?' selected':''}>🪑 Sala Comum</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg mb4">
+      <label>Turnos Disponíveis *</label>
+      <div class="check-group" id="sm-turnos">
+        ${TURNOS.map(t=>`<label class="check-item ${TURNO_CLS[t]} ${s?.turnos?.includes(t)?'checked':''}" data-v="${t}" onclick="toggleCheck(this,'sm-turnos')">
+          <input type="checkbox" ${s?.turnos?.includes(t)?'checked':''}/>
+          ${TURNO_LABEL[t]}
+        </label>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSala('${id||''}')">💾 Salvar Sala</button>
+    </div>
+  `);
+}
+
+function saveSala(id){
+  const nome=val('sm-nome').trim(), cap=Number(val('sm-cap')), tipo=val('sm-tipo');
+  const turnos=getChecked('sm-turnos');
+  const err=el('sm-err'); err.style.display='none';
+  if(!nome||!cap||!tipo||turnos.length===0){ err.style.display='flex'; err.textContent='⚠️ Preencha todos os campos e selecione ao menos um turno.'; return; }
+  if(id){ DB.salas=DB.salas.map(s=>s.id===id?{...s,nome,capacidade:cap,tipo,turnos}:s); toast('Sala atualizada!'); }
+  else { DB.salas=[...DB.salas,{id:uid(),nome,capacidade:cap,tipo,turnos}]; toast('Sala cadastrada!'); }
+  closeModal(); renderSalas();
+}
+
+function deleteSala(id){
+  const hasRes=DB.reservas.some(r=>r.salaId===id);
+  if(hasRes&&!confirm('Esta sala possui reservas. Excluir mesmo assim?')) return;
+  else if(!hasRes&&!confirm('Excluir esta sala?')) return;
+  DB.salas=DB.salas.filter(s=>s.id!==id);
+  DB.reservas=DB.reservas.filter(r=>r.salaId!==id);
+  toast('Sala excluída.','err'); renderSalas();
+}
+
+// ══════════════════════════════════════════════
+// TURMAS
+// ══════════════════════════════════════════════
+function renderTurmas(){
+  el('tb-right').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openModalTurma()">+ Nova Turma</button>`;
+  const turmas=DB.turmas;
+  el('main-content').innerHTML=`
+  <div class="card fade-in"><div class="card-body">
+  ${turmas.length===0?`<div class="empty"><div class="ei">🎓</div><p>Nenhuma turma cadastrada</p></div>`:`
+  <div class="tw"><table><thead><tr><th>Código</th><th>Curso</th><th>Turno</th><th>Início</th><th>Fim</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+  ${turmas.map(t=>{
+    const encerrada=today()>t.dataFim;
+    const pct=calcProgress(t.dataIni,t.dataFim);
+    return`<tr>
+      <td class="bold">${t.nome}</td>
+      <td>${t.curso}</td>
+      <td><span class="badge b-${TURNO_CLS[t.turno]}">${TURNO_LABEL[t.turno]}</span></td>
+      <td>${fdate(t.dataIni)}</td>
+      <td>${fdate(t.dataFim)}</td>
+      <td style="min-width:120px">
+        <div class="flex items-center gap2">
+          ${encerrada?'<span class="badge b-enc">Encerrada</span>':'<span class="badge b-ativa">Em curso</span>'}
+        </div>
+        <div class="period-bar" style="margin-top:4px"><div class="period-fill" style="width:${pct}%"></div></div>
+      </td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" onclick="openModalTurma('${t.id}')">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteTurma('${t.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+function calcProgress(ini,fim){
+  const s=new Date(ini), e=new Date(fim), n=new Date();
+  if(n<s) return 0; if(n>e) return 100;
+  return Math.round((n-s)/(e-s)*100);
+}
+
+function openModalTurma(id){
+  const t=id?DB.turmas.find(x=>x.id===id):null;
+  openModal(id?'Editar Turma':'Nova Turma',`
+    <div id="tm-err" class="alert ae" style="display:none"></div>
+    <div class="form-grid mb4">
+      <div class="fg"><label>Código da Turma *</label><input type="text" id="tm-nome" class="fc" placeholder="Ex: 2025.08.178" value="${t?.nome||''}"/></div>
+      <div class="fg"><label>Curso *</label><input type="text" id="tm-curso" class="fc" placeholder="Ex: Técnico em Informática" value="${t?.curso||''}"/></div>
+      <div class="fg"><label>Turno *</label>
+        <select id="tm-turno" class="fc">
+          <option value="">Selecione...</option>
+          ${TURNOS.map(x=>`<option value="${x}"${t?.turno===x?' selected':''}>${TURNO_LABEL[x]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Data de Início *</label><input type="date" id="tm-ini" class="fc" value="${t?.dataIni||''}"/></div>
+      <div class="fg"><label>Data de Fim *</label><input type="date" id="tm-fim" class="fc" value="${t?.dataFim||''}"/></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTurma('${id||''}')">💾 Salvar Turma</button>
+    </div>
+  `);
+}
+
+function saveTurma(id){
+  const nome=val('tm-nome').trim(), curso=val('tm-curso').trim(), turno=val('tm-turno');
+  const dataIni=val('tm-ini'), dataFim=val('tm-fim');
+  const err=el('tm-err'); err.style.display='none';
+  if(!nome||!curso||!turno||!dataIni||!dataFim){ err.style.display='flex'; err.textContent='⚠️ Preencha todos os campos.'; return; }
+  if(dataFim<=dataIni){ err.style.display='flex'; err.textContent='⚠️ A data de fim deve ser posterior à data de início.'; return; }
+  if(id){ DB.turmas=DB.turmas.map(t=>t.id===id?{...t,nome,curso,turno,dataIni,dataFim}:t); toast('Turma atualizada!'); }
+  else { DB.turmas=[...DB.turmas,{id:uid(),nome,curso,turno,dataIni,dataFim}]; toast('Turma cadastrada!'); }
+  closeModal(); renderTurmas();
+}
+
+function deleteTurma(id){
+  if(!confirm('Excluir esta turma? As reservas associadas também serão excluídas.')) return;
+  DB.turmas=DB.turmas.filter(t=>t.id!==id);
+  DB.reservas=DB.reservas.filter(r=>r.turmaId!==id);
+  toast('Turma excluída.','err'); renderTurmas();
+}
+
+// ══════════════════════════════════════════════
+// RESERVAS
+// ══════════════════════════════════════════════
+function renderReservas(){
+  el('tb-right').innerHTML=`<button class="btn btn-primary btn-sm" onclick="openModalReserva()">+ Nova Reserva</button>`;
+  let filtro='';
+  function render(){
+    let res=DB.reservas.slice().reverse();
+    if(filtro) res=res.filter(r=>statusReserva(r)===filtro);
+    el('main-content').innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${['','ativa','encerrada'].map(s=>{
+        const l={'':'Todas','ativa':'Ativas','encerrada':'Encerradas'};
+        return`<button class="wd-chip ${filtro===s?'on':''}" onclick="resFiltro('${s}')">${l[s]}</button>`;
+      }).join('')}
+    </div>
+    <div class="card fade-in"><div class="card-body">
+    ${res.length===0?`<div class="empty"><div class="ei">📋</div><p>Nenhuma reserva encontrada</p></div>`:`
+    <div class="tw"><table><thead><tr><th>Sala</th><th>Turma</th><th>Curso</th><th>Turno</th><th>Dias</th><th>Período</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+    ${res.map(r=>{
+      const s=DB.salas.find(x=>x.id===r.salaId);
+      const t=DB.turmas.find(x=>x.id===r.turmaId);
+      const st=statusReserva(r);
+      return`<tr>
+        <td class="bold">${s?.nome||'—'}</td>
+        <td>${t?.nome||'—'}</td>
+        <td class="sm txm" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t?.curso||'—'}</td>
+        <td><span class="badge b-${TURNO_CLS[r.turno]}">${TURNO_LABEL[r.turno]}</span></td>
+        <td class="sm">${r.dias.map(d=>DIAS_SHORT[d]).join(', ')}</td>
+        <td class="sm txm">${fdate(r.dataIni)} → ${fdate(r.dataFim)}</td>
+        <td>${statusBadge(st)}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-ghost btn-xs" onclick="verReserva('${r.id}')">👁</button>
+          ${st==='ativa'?`<button class="btn btn-danger btn-xs" onclick="deleteReserva('${r.id}')">🗑️</button>`:''}
+        </td>
+      </tr>`;
+    }).join('')}
+    </tbody></table></div>`}
+    </div></div>`;
+  }
+  window.resFiltro=function(s){ filtro=s; render(); }
+  render();
+}
+
+function openModalReserva(preSalaId='', preDia='', preTurno=''){
+  const turmas=DB.turmas; // Mostra todas as turmas cadastradas
+  const salas=DB.salas;
+  const turnoPre = preTurno || gradeTurno || '';
+
+  openModal('Nova Reserva Recorrente',`
+    <div id="rv-err" class="alert ae" style="display:none"></div>
+    <div class="ai mb4">ℹ️ Selecione a sala e turno para ver a disponibilidade de cada dia. Dias <span style="color:var(--red);font-weight:700">ocupados</span> já possuem reserva ativa.</div>
+    <div class="form-grid mb4">
+      <div class="fg"><label>Sala *</label>
+        <select id="rv-sala" class="fc" onchange="rvUpdateDias()">
+          <option value="">Selecione a sala...</option>
+          ${salas.map(s=>`<option value="${s.id}"${s.id===preSalaId?' selected':''}>${s.nome} (${s.capacidade} alunos)</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Turma *</label>
+        <select id="rv-turma" class="fc" onchange="rvTurmaChange()">
+          <option value="">Selecione a turma...</option>
+          ${turmas.map(t=>`<option value="${t.id}">${t.nome} — ${t.curso}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Turno *</label>
+        <select id="rv-turno" class="fc" onchange="rvUpdateDias()">
+          <option value="">Selecione o turno...</option>
+          ${TURNOS.map(t=>`<option value="${t}"${t===turnoPre?' selected':''}>${TURNO_LABEL[t]} (${TURNO_HORARIO[t]})</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="fg mb4">
+      <label>Dias da Semana * <span class="txm sm" id="rv-dias-hint"></span></label>
+      <div class="check-group" id="rv-dias">
+        ${DIAS.map(d=>`<label class="check-item rv-dia-item ${d===preDia?'checked':''}" data-v="${d}" id="rv-dia-${d}" onclick="rvDiaClick(this)">
+          <input type="checkbox" ${d===preDia?'checked':''}/>
+          <span class="rv-dia-label">${DIAS_LABEL[d]}</span>
+        </label>`).join('')}
+      </div>
+      <div id="rv-dias-legenda" class="flex gap3 mt2" style="font-size:11px;flex-wrap:wrap">
+        <span class="flex items-center gap2" style="color:var(--green)"><span style="width:10px;height:10px;background:var(--green-l);border:1px solid var(--green);border-radius:3px;display:inline-block"></span>Livre</span>
+        <span class="flex items-center gap2" style="color:var(--red)"><span style="width:10px;height:10px;background:var(--red-l);border:1px solid var(--red);border-radius:3px;display:inline-block"></span>Ocupado (pode selecionar, mas haverá conflito)</span>
+        <span class="flex items-center gap2" style="color:var(--ink3)"><span style="width:10px;height:10px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;display:inline-block"></span>Sem info (selecione sala e turno)</span>
+      </div>
+    </div>
+    <div class="form-grid mb4">
+      <div class="fg"><label>Data de Início *</label><input type="date" id="rv-ini" class="fc"/></div>
+      <div class="fg"><label>Data de Fim * <span class="txm sm">(máx: fim da turma)</span></label><input type="date" id="rv-fim" class="fc"/></div>
+    </div>
+    <div id="rv-conflito" style="display:none"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveReserva()">📋 Criar Reserva</button>
+    </div>
+  `);
+
+  // Se veio pré-selecionado, atualiza dias imediatamente
+  if(preSalaId && turnoPre) setTimeout(rvUpdateDias, 50);
+}
+
+// Clique num dia — sempre permite marcar/desmarcar
+// Clique num dia — toggle simples e direto, sem interferência de rvUpdateDias
+function rvDiaClick(label){
+  const isNowChecked = !label.classList.contains('checked');
+  label.classList.toggle('checked');
+  label.setAttribute('data-checked', isNowChecked ? '1' : '0');
+  applyDiaStyle(label);
+}
+
+// Aplica estilo visual a um label de dia individualmente
+function applyDiaStyle(label){
+  const d = label.getAttribute('data-v');
+  const salaId = val('rv-sala'), turno = val('rv-turno');
+  const isChecked = label.classList.contains('checked');
+  const ativas = salaId && turno
+    ? DB.reservas.filter(r=>r.salaId===salaId&&r.turno===turno&&statusReserva(r)==='ativa')
+    : [];
+  const ocupado = ativas.some(r=>r.dias.includes(d));
+  const turmaNome = ocupado
+    ? (DB.turmas.find(x=>x.id===ativas.find(r=>r.dias.includes(d))?.turmaId)?.nome||'Outra turma')
+    : '';
+  label.title = ocupado ? `Ocupado: ${turmaNome}` : 'Livre';
+  // Aplica cor sem !important — usa dataset para não conflitar com CSS
+  if(isChecked){
+    label.style.borderColor = ocupado ? 'var(--amber)' : 'var(--acc)';
+    label.style.background  = ocupado ? 'var(--amber-l)' : 'var(--acc-l)';
+    label.style.color        = ocupado ? 'var(--amber)' : 'var(--acc)';
+    label.style.fontWeight   = '700';
+  } else {
+    label.style.borderColor = ocupado ? 'rgba(220,38,38,.5)' : 'rgba(5,150,105,.4)';
+    label.style.background  = ocupado ? 'var(--red-l)' : 'var(--green-l)';
+    label.style.color        = ocupado ? 'var(--red)' : 'var(--green)';
+    label.style.fontWeight   = '500';
+  }
+}
+
+// Atualiza todos os dias quando muda sala ou turno (só visual, não altera seleção)
+function rvUpdateDias(){
+  const salaId=val('rv-sala'), turno=val('rv-turno');
+  const hint=el('rv-dias-hint');
+  if(!salaId||!turno){
+    if(hint) hint.textContent='';
+    DIAS.forEach(d=>{
+      const lbl=el('rv-dia-'+d);
+      if(lbl){ lbl.style.cssText=''; }
+    });
+    return;
+  }
+  const sala=DB.salas.find(x=>x.id===salaId);
+  if(!sala.turnos.includes(turno)){
+    if(hint) hint.innerHTML=`<span style="color:var(--red)">⚠️ ${sala.nome} não atende o turno selecionado</span>`;
+    DIAS.forEach(d=>{ const lbl=el('rv-dia-'+d); if(lbl) lbl.style.cssText=''; });
+    return;
+  }
+  if(hint) hint.innerHTML=`<span style="color:var(--green)">✓ Sala disponível — clique nos dias desejados</span>`;
+  DIAS.forEach(d=>{
+    const lbl=el('rv-dia-'+d);
+    if(lbl) applyDiaStyle(lbl);
+  });
+}
+
+function rvTurmaChange(){
+  const tId=val('rv-turma');
+  const t=DB.turmas.find(x=>x.id===tId);
+  if(t){
+    if(el('rv-ini')) el('rv-ini').value=t.dataIni;
+    if(el('rv-fim')){ el('rv-fim').value=t.dataFim; el('rv-fim').max=t.dataFim; }
+    if(el('rv-turno')&&!val('rv-turno')){ el('rv-turno').value=t.turno; rvUpdateDias(); }
+  }
+}
+
+function saveReserva(){
+  const salaId=val('rv-sala'), turmaId=val('rv-turma'), turno=val('rv-turno');
+  const dias=getChecked('rv-dias');
+  const dataIni=val('rv-ini'), dataFim=val('rv-fim');
+  const err=el('rv-err'); err.style.display='none';
+
+  if(!salaId||!turmaId||!turno||dias.length===0||!dataIni||!dataFim){
+    err.style.display='flex'; err.textContent='⚠️ Preencha todos os campos obrigatórios e selecione ao menos um dia.'; return;
+  }
+  const turma=DB.turmas.find(x=>x.id===turmaId);
+  if(dataFim>turma.dataFim){
+    err.style.display='flex'; err.textContent=`⚠️ A data de fim (${fdate(dataFim)}) ultrapassa o fim da turma (${fdate(turma.dataFim)}).`; return;
+  }
+  if(dataFim<=dataIni){ err.style.display='flex'; err.textContent='⚠️ A data de fim deve ser posterior à data de início.'; return; }
+
+  // Check sala turno compatibility
+  const sala=DB.salas.find(x=>x.id===salaId);
+  if(!sala.turnos.includes(turno)){
+    err.style.display='flex'; err.textContent=`⚠️ A sala ${sala.nome} não está disponível no turno ${TURNO_LABEL[turno]}.`; return;
+  }
+
+  // Conflict check
+  const conflito=checkConflito(salaId,turno,dias,dataIni,dataFim);
+  if(conflito){
+    const cd=el('rv-conflito');
+    cd.style.display='block'; cd.innerHTML=`<div class="alert ae mb3">❌ <b>Conflito de horário!</b> A sala já está ocupada por "<b>${conflito}</b>" neste turno e dias selecionados dentro do período.</div>`;
+    err.style.display='flex'; err.textContent='Resolva o conflito antes de salvar.'; return;
+  }
+
+  DB.reservas=[...DB.reservas,{id:uid(),salaId,turmaId,turno,dias,dataIni,dataFim}];
+  closeModal(); toast('✅ Reserva criada com sucesso!');
+  renderReservas();
+}
+
+function verReserva(id){
+  const r=DB.reservas.find(x=>x.id===id);
+  if(!r) return;
+  const s=DB.salas.find(x=>x.id===r.salaId);
+  const t=DB.turmas.find(x=>x.id===r.turmaId);
+  const st=statusReserva(r);
+  openModal('Detalhe da Reserva',`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${statusBadge(st)}<span class="badge b-${TURNO_CLS[r.turno]}">${TURNO_LABEL[r.turno]}</span>
+    </div>
+    <div class="form-grid mb4">
+      <div class="fg"><label>Sala</label><input class="fc" readonly value="${s?.nome||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Tipo</label><input class="fc" readonly value="${s?.tipo==='laboratorio'?'Laboratório':'Sala Comum'}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Turma</label><input class="fc" readonly value="${t?.nome||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Curso</label><input class="fc" readonly value="${t?.curso||'—'}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg" style="grid-column:1/-1"><label>Dias da Semana</label><input class="fc" readonly value="${r.dias.map(d=>DIAS_LABEL[d]).join(' · ')}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Horário do Turno</label><input class="fc" readonly value="${TURNO_HORARIO[r.turno]}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Início da Reserva</label><input class="fc" readonly value="${fdate(r.dataIni)}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Fim da Reserva</label><input class="fc" readonly value="${fdate(r.dataFim)}" style="cursor:default;background:var(--bg3)"/></div>
+      <div class="fg"><label>Fim da Turma</label><input class="fc" readonly value="${fdate(t?.dataFim||'')}" style="cursor:default;background:var(--bg3)"/></div>
+    </div>
+    <div class="flex gap2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Fechar</button>
+      ${st==='ativa'?`<button class="btn btn-danger" onclick="deleteReserva('${r.id}')">🗑️ Excluir</button>`:''}
+    </div>
+  `);
+}
+
+function deleteReserva(id){
+  if(!confirm('Excluir esta reserva?')) return;
+  DB.reservas=DB.reservas.filter(r=>r.id!==id);
+  closeModal(); toast('Reserva excluída.','err');
+  // Re-render current page
+  const cur=document.querySelector('.nav-btn.on');
+  if(cur) cur.click();
+}
+
+// ══════════════════════════════════════════════
+// DISPONIBILIDADE
+// ══════════════════════════════════════════════
+function renderDisp(){
+  el('main-content').innerHTML=`
+  <div class="grid2" style="align-items:start">
+    <div class="card fade-in">
+      <div class="card-hd"><span class="card-title">🔍 Consultar Disponibilidade</span></div>
+      <div class="card-body">
+        <p class="sm txm mb4">Selecione uma sala, turno e data para verificar se está livre ou ocupada.</p>
+        <div class="fg mb3"><label>Sala *</label>
+          <select id="dp-sala" class="fc">
+            <option value="">Selecione a sala...</option>
+            ${DB.salas.map(s=>`<option value="${s.id}">${s.nome} (${s.tipo==='laboratorio'?'Lab':'Comum'} · ${s.capacidade} alunos)</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg mb3"><label>Turno *</label>
+          <select id="dp-turno" class="fc">
+            <option value="">Selecione o turno...</option>
+            ${TURNOS.map(t=>`<option value="${t}">${TURNO_LABEL[t]} — ${TURNO_HORARIO[t]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="fg mb4"><label>Data *</label><input type="date" id="dp-data" class="fc" value="${today()}"/></div>
+        <button class="btn btn-primary w100" style="padding:11px" onclick="checkDisp()">🔍 Verificar Disponibilidade</button>
+        <div id="dp-result"></div>
+      </div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-hd"><span class="card-title">📅 Visão Semanal Rápida</span></div>
+      <div class="card-body">
+        <p class="sm txm mb3">Resumo de ocupação por turno para a semana atual.</p>
+        ${renderMiniWeek()}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMiniWeek(){
+  const ativas=DB.reservas.filter(r=>statusReserva(r)==='ativa');
+  return TURNOS.map(turno=>`
+    <div class="mb3">
+      <div class="flex items-center gap2 mb2">
+        <span class="badge b-${TURNO_CLS[turno]}">${TURNO_LABEL[turno]}</span>
+        <span class="sm txm">${TURNO_HORARIO[turno]}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px">
+        ${DIAS.map(dia=>{
+          const r=ativas.find(rv=>rv.turno===turno&&rv.dias.includes(dia));
+          const t=r?DB.turmas.find(x=>x.id===r.turmaId):null;
+          const s=r?DB.salas.find(x=>x.id===r.salaId):null;
+          return`<div style="padding:4px 3px;border-radius:5px;text-align:center;font-size:9.5px;font-weight:600;background:${r?'var(--'+TURNO_CLS[turno]+'-l)':'var(--bg3)'};color:${r?'var(--'+TURNO_CLS[turno]+')':'var(--ink3)'};border:1px solid ${r?'rgba(0,0,0,.08)':'var(--border)'};cursor:${r?'pointer':'default'}" title="${r?(s?.nome+' — '+t?.nome):'Livre'}" onclick="${r?`verReserva('${r.id}')`:''}">${DIAS_SHORT[dia]}</div>`;
+        }).join('')}
+      </div>
+      <div class="flex gap3 mt2">
+        ${DIAS.map(d=>`<div style="font-size:9px;color:var(--ink3);text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ativas.filter(r=>r.turno===turno&&r.dias.includes(d)).length>0?DB.salas.find(x=>x.id===ativas.find(r=>r.turno===turno&&r.dias.includes(d))?.salaId)?.nome||'':''}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkDisp(){
+  const salaId=val('dp-sala'), turno=val('dp-turno'), data=val('dp-data');
+  const res=el('dp-result');
+  if(!salaId||!turno||!data){ res.innerHTML=`<div class="alert ae mt3">⚠️ Preencha todos os campos.</div>`; return; }
+  const sala=DB.salas.find(x=>x.id===salaId);
+
+  // Check sala has this turno
+  if(!sala.turnos.includes(turno)){
+    res.innerHTML=`<div class="disp-result ocupado mt3"><h3>⚠️ Não Disponível</h3><p>A sala <b>${sala.nome}</b> não oferece o turno <b>${TURNO_LABEL[turno]}</b>.</p></div>`;
+    return;
+  }
+
+  // Get day of week from date
+  const dt=new Date(data+'T12:00:00');
+  const diaKey=DAY_MAP[dt.getDay()];
+
+  if(!diaKey){
+    res.innerHTML=`<div class="disp-result ocupado mt3"><h3>⚠️ Domingo</h3><p>Não há aulas aos domingos.</p></div>`;
+    return;
+  }
+
+  // Check for active reservation
+  const r=DB.reservas.find(rv=>rv.salaId===salaId&&rv.turno===turno&&rv.dias.includes(diaKey)&&statusReserva(rv)==='ativa'&&data>=rv.dataIni&&data<=rv.dataFim);
+
+  if(r){
+    const t=DB.turmas.find(x=>x.id===r.turmaId);
+    res.innerHTML=`<div class="disp-result ocupado mt3">
+      <h3>❌ Ocupada</h3>
+      <p><b>${sala.nome}</b> está ocupada no <b>${TURNO_LABEL[turno]}</b> de <b>${new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>.<br><br>
+      <b>Turma:</b> ${t?.nome||'—'}<br>
+      <b>Curso:</b> ${t?.curso||'—'}<br>
+      <b>Horário:</b> ${TURNO_HORARIO[turno]}<br>
+      <b>Período da reserva:</b> ${fdate(r.dataIni)} até ${fdate(r.dataFim)}</p>
+    </div>`;
+  } else {
+    res.innerHTML=`<div class="disp-result livre mt3">
+      <h3>✅ Disponível</h3>
+      <p><b>${sala.nome}</b> está <b>livre</b> no <b>${TURNO_LABEL[turno]}</b> de <b>${new Date(data+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</b>.<br><br>
+      <b>Horário:</b> ${TURNO_HORARIO[turno]}<br>
+      <b>Capacidade:</b> ${sala.capacidade} alunos</p>
+      <button class="btn btn-primary btn-sm mt3" onclick="openModalReserva('${salaId}','${diaKey}','${turno}')">📋 Reservar este horário</button>
+    </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+// CHECKBOX HELPER
+// ══════════════════════════════════════════════
+function toggleCheck(label, groupId){
+  label.classList.toggle('checked');
+  const cb=label.querySelector('input');
+  if(cb) cb.checked=label.classList.contains('checked');
+}
+function getChecked(groupId){
+  const labels=el(groupId)?.querySelectorAll('.check-item.checked')||[];
+  return Array.from(labels).map(l=>l.getAttribute('data-v'));
+}
+function initDiasCheck(groupId, preDias){
+  // After modal renders, set all pre-selected days and attach click handlers
+  const group=el(groupId);
+  if(!group) return;
+  group.querySelectorAll('.check-item').forEach(label=>{
+    const v=label.getAttribute('data-v');
+    if(preDias.includes(v)){
+      label.classList.add('checked');
+      const cb=label.querySelector('input');
+      if(cb) cb.checked=true;
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// ══════════════════════════════════════════════
+
+// Reset seed version so 8 salas always load fresh
+const SEED_VERSION = 'v5';
+if(localStorage.getItem('sr_seed_v') !== SEED_VERSION){
+  ['sr_salas','sr_turmas','sr_reservas'].forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('sr_seed_v', SEED_VERSION);
+}
+applyTheme();
+if(DB.logged){ seedData(); show('sc-app'); goTo('dash'); }
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&el('sc-login').classList.contains('on')) doLogin();
+});
+</script>
+</body>
+</html>
